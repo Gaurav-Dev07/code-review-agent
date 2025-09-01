@@ -5,6 +5,9 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  // Enable CORS for all origins
+  // TODO: Configure CORS to known clients
+  app.enableCors({ origin: true });
   app.setGlobalPrefix('api');
   app.enableVersioning({
     type: VersioningType.URI,

@@ -51,7 +51,7 @@ export class CodeRevieService {
           owner,
           repoName,
           pullRequestNo,
-          commitId
+          commitId,
         );
 
         this.logger.log(
@@ -78,9 +78,8 @@ export class CodeRevieService {
     owner: string,
     repoName: string,
     pullRequestNo: number,
-    commitId: string
+    commitId: string,
   ): Promise<void> {
-
     for (const validCodeDiff of validCodeDiffs) {
       // Wait for 30 seconds before each request
       this.logger.log(

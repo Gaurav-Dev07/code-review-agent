@@ -3,6 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 import { IPullRequestFile } from '../../utils/interfaces';
 import { GITHUB_API_URLS } from '../../utils/constants';
+import * as querystring from 'querystring';
 
 @Injectable()
 export class GithubClientService {
@@ -70,5 +71,73 @@ export class GithubClientService {
       this.logger.error(`Error posting review comment: ${error}`);
       throw error;
     }
+  }
+
+  async exchangeCodeForToken(code: string): Promise<string> {
+    const client_id = process.env.GITHUB_OAUTH_CLIENT_ID;
+    const client_secret = process.env.GITHUB_OAUTH_CLIENT_SECRET;
+    if (!client_id || !client_secret) {
+      const log = `GitHub client ID/secret not configured`;
+      this.logger.error(log);
+      throw new Error(log);
+    }
+    try {
+      this.logger.log(`Exchanging code for token with client_id: ${client_id}`);
+      const response = await axios.post(GITHUB_API_URLS.ACCESS_TOKEN_URL, {
+        client_id,
+        client_secret,
+        code,
+      });
+      const parsed = querystring.parse(response?.data as string);
+      const accessToken = parsed.access_token as string;
+      if (!accessToken) {
+        this.logger.error('Access token not found in response');
+        throw new Error('Access token not found in response');
+      }
+      return accessToken;
+    } catch (error) {
+      this.logger.error(`Error exchanging code for token: ${error}`);
+      throw error;
+    }
+  }
+
+  // TODO: check if the webhook already exists before creating a new one
+  async createWebhook(
+    owner: string,
+    repo: string,
+    accessToken: string,
+    webhookUrl: string,
+  ) {
+    const url = `/repos/${owner}/${repo}/hooks`;
+
+    const body = {
+      name: 'web',
+      active: true,
+      events: ['pull_request', 'push'],
+      config: {
+        url: webhookUrl,
+        content_type: 'json',
+        secret: process.env.GITHUB_WEBHOOK_SECRET,
+        insecure_ssl: '0',
+      },
+    };
+
+    try {
+      await this.github.post(url, body, {
+        headers: {
+          Authorization: `token ${accessToken}`,
+          Accept: 'application/vnd.github+json',
+        },
+      });
+      this.logger.log(
+        `Webhook created for ${owner}/${repo} at ${webhookUrl} with secret ${process.env.GITHUB_WEBHOOK_SECRET}`,
+      );
+      return { message: 'Webhook created successfully' };
+    } catch (error) {
+      this.logger.error(`Error creating webhook: ${error}`);
+      throw error;
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   }
 }

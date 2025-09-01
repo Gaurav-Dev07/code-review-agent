@@ -28,7 +28,17 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-floating-promises': 'warn',
-      '@typescript-eslint/no-unsafe-argument': 'warn'
+      '@typescript-eslint/no-unsafe-argument': 'warn',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      // ✅ Turn off for decorators like @IsString(), @Length()
+      '@typescript-eslint/no-unsafe-call': 'off',
     },
   },
+  {
+    // ✅ Optionally: only disable inside DTO files
+    files: ['src/**/*.dto.ts'],
+    rules: {
+      '@typescript-eslint/no-unsafe-call': 'off',
+    },
+  }
 );

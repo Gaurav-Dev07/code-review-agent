@@ -20,3 +20,9 @@ export interface ICodeReviewComment {
   lineNo: number;
   position?: number; // Optional: if you want to target a specific position in the diff
 }
+
+export interface IGithubOAuthResponse {
+  access_token: string;
+  token_type: string;
+  scope: string;
+}
