@@ -14,6 +14,7 @@ export class GithubClientService {
     headers: {
       Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
       Accept: 'application/vnd.github.v3+json',
+      'Content-Type': 'application/json',
     },
   });
 
@@ -139,5 +140,19 @@ export class GithubClientService {
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  }
+
+  async getAllUserRepos(accessToken: string) {
+    try {
+      const res = await this.github.get('/user/repos', {
+        headers: {
+          Authorization: `token ${accessToken}`,
+        },
+      });
+      return res.data;
+    } catch (error) {
+      this.logger.error(`Error fetching user repositories: ${error}`);
+      throw error;
+    }
   }
 }

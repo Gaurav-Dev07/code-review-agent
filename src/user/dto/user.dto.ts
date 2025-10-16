@@ -1,7 +1,15 @@
-import { IsEmail, IsOptional, IsString } from 'class-validator';
+import {
+  IsDefined,
+  IsEmail,
+  IsOptional,
+  IsString,
+  MinLength,
+} from 'class-validator';
 
 export class UserDto {
   @IsString()
+  @IsDefined()
+  @MinLength(3)
   userName: string;
 
   @IsOptional()
@@ -16,4 +24,8 @@ export class UserDto {
 
   @IsString()
   company?: string;
+
+  @IsString()
+  @IsDefined()
+  accessToken: string;
 }

@@ -29,6 +29,8 @@
     "@octokit/rest": "^22.0.0",
     "@octokit/webhooks-types": "^7.6.1",
     "axios": "^1.9.0",
+    "bcrypt": "^6.0.0",
+    "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",
     "gpt-tokenizer": "^2.9.0",
     "nestjs-octokit": "^0.2.0",

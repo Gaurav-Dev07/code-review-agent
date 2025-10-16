@@ -1,14 +1,21 @@
-import { Controller, Post, Body, Logger } from '@nestjs/common';
+import { Controller, Post, Body, Logger, Inject, forwardRef } from '@nestjs/common';
 import { GithubClientService } from '../github-client.service';
 import { GITHUB_CONTROLLER_ROUTES } from 'src/utils';
 import { CreateWebhookDTO } from '../dtos/create-webhook.dto';
+import { UserRepository } from 'src/user/repositories/user.repository';
+import { AgentIntegratedReposRepository } from 'src/code-analyzer/repositories/agent-integrated-repos.repository';
 
 const { exchangeCode, createWebhook } = GITHUB_CONTROLLER_ROUTES;
 
 @Controller('github')
 export class GithubController {
   private readonly logger = new Logger(GithubController.name);
-  constructor(private readonly githubClientService: GithubClientService) {}
+  constructor(
+    private readonly githubClientService: GithubClientService,
+    private readonly userRepository: UserRepository,
+    // @Inject(forwardRef(() => AgentIntegratedReposRepository))
+    private readonly agentIntegratedReposRepository: AgentIntegratedReposRepository,
+  ) {}
 
   /**
    * @param code The OAuth code received from GitHub after user authorization
@@ -40,6 +47,23 @@ export class GithubController {
       this.logger.log(
         `Webhook created successfully for ${body.owner}/${body.repo}`,
       );
+      // move the user save process in a different function
+      // if error comes from any function it should be handled there only, and we should undo the repo webhook creation
+      // and should not affect the other process
+      const user = await this.userRepository.findUserByUserName(owner);
+      if (!user) {
+        throw new Error(`User with username ${owner} not found`);
+      }
+      await this.agentIntegratedReposRepository.createIntegratedRepo(
+        user.id,
+        repo,
+      );
+      this.logger.log(
+        `Repository ${repo} registered successfully for user ${owner}`,
+      );
+      return {
+        message: 'Webhook created and repository registered successfully',
+      };
     } catch (error) {
       console.error('Error creating webhook:', error);
       throw error;

@@ -1,3 +1,5 @@
+import { AgentIntegratedRepos } from "src/code-analyzer/entites/agent-integrated-repos";
+
 export interface IPullRequestFile {
   sha: string;
   filename: string;
@@ -25,4 +27,26 @@ export interface IGithubOAuthResponse {
   access_token: string;
   token_type: string;
   scope: string;
+}
+
+export interface Repository {
+  owner: {
+    login: string;
+    id: number;
+  };
+  id: number;
+  name: string;
+  full_name: string;
+  description: string | null;
+  stargazers_count: number;
+  forks_count: number;
+  language: string | null;
+  private: boolean;
+  updated_at: string;
+  isIntegrated?: boolean; // Optional field to indicate if the repo is integrated
+}
+
+export interface AgentIntegratedRepose {
+  id: number;
+  repo_id: string;
 }
