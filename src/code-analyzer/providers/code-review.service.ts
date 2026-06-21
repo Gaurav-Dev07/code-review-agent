@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Injectable, Logger } from '@nestjs/common';
 import { PullRequestEvent } from '@octokit/webhooks-types';
 import { isWithinTokenLimit } from 'gpt-tokenizer';
@@ -51,7 +50,7 @@ export class CodeRevieService {
           owner,
           repoName,
           pullRequestNo,
-          commitId
+          commitId,
         );
 
         this.logger.log(
@@ -78,15 +77,14 @@ export class CodeRevieService {
     owner: string,
     repoName: string,
     pullRequestNo: number,
-    commitId: string
+    commitId: string,
   ): Promise<void> {
-
     for (const validCodeDiff of validCodeDiffs) {
       // Wait for 30 seconds before each request
       this.logger.log(
         `Waiting 30 seconds before reviewing file ${validCodeDiff.filename}`,
       );
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+
       await this.sleep(30000);
 
       const reviewResponse = await this.openAIService.reviewCode(
