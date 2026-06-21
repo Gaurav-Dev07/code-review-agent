@@ -19,7 +19,7 @@ export class User extends AuditEntity {
   @Column({ type: 'varchar', length: 255 })
   userName: string;
 
-  @Column({ type: 'varchar', length: 255 })
+  @Column({ type: 'varchar', length: 255, nullable: true })
   name: string;
 
   // nullable true

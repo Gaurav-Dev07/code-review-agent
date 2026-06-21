@@ -22,7 +22,7 @@ export const transformGetReposResponse = (
       private: repo.private,
       updated_at: repo.updated_at,
       isIntegrated: integratedRepoIds.has(repo.name),
-    })
+    }),
   );
 
   return transformedResponse;

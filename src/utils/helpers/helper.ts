@@ -5,8 +5,7 @@ const ENCRYPTION_KEY =
   process.env.ENCRYPTION_KEY ?? '12345678912345671234567891234567';
 const IV_LENGTH = process.env.IV_LENGTH ? parseInt(process.env.IV_LENGTH) : 16; // For AES, this is always 16
 
-console.log('ENCRYPTION_KEY', ENCRYPTION_KEY);
-console.log('encryption key in helper.ts', process.env.ENCRYPTION_KEY);
+
 /**
  * Encrypts a given text using AES encryption.
  *

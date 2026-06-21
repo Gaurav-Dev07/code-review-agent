@@ -31,13 +31,36 @@ export class UserService {
 
       // Encrypt the access token before persisting
       const encryptedToken = encrypt(accessToken);
-      const decryptedToken = decrypt(encryptedToken);
-      console.log('encryptedToken', encryptedToken);
-      console.log('type(encryptedToken', typeof encryptedToken);
-      console.log('decryptedToken', decryptedToken);
       this.logger.debug(
         `Access token successfully encrypted for user: ${email}`,
       );
+
+      // if user already exists, update the token
+      const existingUser =
+        await this.userRepository.findUserByUserName(userName);
+
+      if (existingUser) {
+        this.logger.log(
+          `User with username ${userName} already exists. Updating access token.`,
+        );
+
+        existingUser.name = name ?? existingUser.name;
+        existingUser.email = email ?? existingUser.email;
+        existingUser.profileUrl = profileUrl ?? existingUser.profileUrl;
+        existingUser.company = company ?? existingUser.company;
+
+        // Save the encrypted token on the related Auth entity.
+        // Use the actual encryptedToken variable (not the string literal)
+        existingUser.auth.access_token = encryptedToken;
+
+        await this.userRepository.save(existingUser);
+
+        // Persist the updated auth record explicitly to ensure the token is saved.
+        await this.userRepository.manager.save(existingUser.auth);
+
+        this.logger.log(`Updated access token for user ${userName}`);
+        return existingUser;
+      }
 
       // Persist user and auth details in a transaction
       const createdUser = await this.userRepository.createUserWithAuth(

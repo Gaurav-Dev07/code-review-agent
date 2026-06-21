@@ -1,3 +1,1 @@
-export class UserResponseDTO  {
-    
-}
+export class UserResponseDTO {}

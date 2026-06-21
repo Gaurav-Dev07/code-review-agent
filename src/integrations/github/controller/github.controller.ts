@@ -1,9 +1,10 @@
-import { Controller, Post, Body, Logger, Inject, forwardRef } from '@nestjs/common';
+import { Body, Controller, Logger, Post } from '@nestjs/common';
 import { GithubClientService } from '../github-client.service';
 import { GITHUB_CONTROLLER_ROUTES } from 'src/utils';
 import { CreateWebhookDTO } from '../dtos/create-webhook.dto';
 import { UserRepository } from 'src/user/repositories/user.repository';
 import { AgentIntegratedReposRepository } from 'src/code-analyzer/repositories/agent-integrated-repos.repository';
+import { EmailEventsService } from 'src/integrations/email-events/email-events.service';
 
 const { exchangeCode, createWebhook } = GITHUB_CONTROLLER_ROUTES;
 
@@ -13,8 +14,8 @@ export class GithubController {
   constructor(
     private readonly githubClientService: GithubClientService,
     private readonly userRepository: UserRepository,
-    // @Inject(forwardRef(() => AgentIntegratedReposRepository))
     private readonly agentIntegratedReposRepository: AgentIntegratedReposRepository,
+    private readonly emailEventsService: EmailEventsService,
   ) {}
 
   /**
@@ -26,7 +27,6 @@ export class GithubController {
    */
   @Post(exchangeCode)
   async exchangeCodeForToken(@Body() payload: { code: string }) {
-    console.log('Exchanging code for token:', payload.code);
     return this.githubClientService.exchangeCodeForToken(payload.code);
   }
   /**
@@ -61,11 +61,32 @@ export class GithubController {
       this.logger.log(
         `Repository ${repo} registered successfully for user ${owner}`,
       );
+
+      if (user.email) {
+        try {
+          await this.emailEventsService.publishWebhookRegisteredEvent({
+            recipientEmail: user.email,
+            owner,
+            repo,
+            webhookUrl,
+            userId: user.id,
+          });
+        } catch (error) {
+          this.logger.warn(
+            `Failed to publish webhook registration event for ${owner}/${repo}: ${error}`,
+          );
+        }
+      } else {
+        this.logger.warn(
+          `Skipping webhook registration email because user ${owner} does not have an email address`,
+        );
+      }
+
       return {
         message: 'Webhook created and repository registered successfully',
       };
     } catch (error) {
-      console.error('Error creating webhook:', error);
+      this.logger.error(`Error creating webhook for ${owner}/${repo}`, error);
       throw error;
     }
   }

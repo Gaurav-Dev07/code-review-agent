@@ -22,4 +22,3 @@ export class AgentIntegratedRepos {
   @JoinColumn({ name: 'user_id' })
   user: User;
 }
-

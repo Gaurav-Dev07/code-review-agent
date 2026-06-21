@@ -1,4 +1,4 @@
-import { AgentIntegratedRepos } from "src/code-analyzer/entites/agent-integrated-repos";
+import { AgentIntegratedRepos } from 'src/code-analyzer/entites/agent-integrated-repos';
 
 export interface IPullRequestFile {
   sha: string;

@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Logger, Param, Post, Version } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Logger,
+  Param,
+  Post,
+  Version,
+} from '@nestjs/common';
 import { UserDto } from './dto/user.dto';
 import { UserService } from './providers/user.service';
 

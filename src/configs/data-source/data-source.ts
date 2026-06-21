@@ -16,6 +16,6 @@ export const AppDataSource = new DataSource({
   database: process.env.DB_NAME || 'test',
   synchronize: true,
   entities: [User, Auth, AgentIntegratedRepos],
-  logging: true,
+  // logging: true,
   namingStrategy: new SnakeNamingStrategy(),
 });

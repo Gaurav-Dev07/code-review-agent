@@ -23,6 +23,7 @@ export class UserDto {
   profileUrl?: string;
 
   @IsString()
+  @IsOptional()
   company?: string;
 
   @IsString()

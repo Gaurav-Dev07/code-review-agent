@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Injectable, Logger } from '@nestjs/common';
 import { PullRequestEvent } from '@octokit/webhooks-types';
 import { isWithinTokenLimit } from 'gpt-tokenizer';
@@ -85,7 +84,7 @@ export class CodeRevieService {
       this.logger.log(
         `Waiting 30 seconds before reviewing file ${validCodeDiff.filename}`,
       );
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+
       await this.sleep(30000);
 
       const reviewResponse = await this.openAIService.reviewCode(

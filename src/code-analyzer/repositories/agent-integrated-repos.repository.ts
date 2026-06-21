@@ -7,7 +7,6 @@ import { AgentIntegratedRepos } from '../entites/agent-integrated-repos';
 @Injectable()
 export class AgentIntegratedReposRepository extends Repository<AgentIntegratedRepos> {
   constructor(private dataSource: DataSource) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     super(AgentIntegratedRepos, dataSource.createEntityManager());
   }
 
@@ -16,7 +15,7 @@ export class AgentIntegratedReposRepository extends Repository<AgentIntegratedRe
     repoId: string,
   ): Promise<AgentIntegratedRepos> {
     const newRepo = this.create({
-      user: { id: userId }, // Only provide the userId reference
+      user: { id: userId },
       repo_id: repoId,
     });
     return await this.save(newRepo);
@@ -24,7 +23,7 @@ export class AgentIntegratedReposRepository extends Repository<AgentIntegratedRe
 
   async findByUser(userId: string): Promise<AgentIntegratedRepos[]> {
     return this.find({
-      where: { user: { id: userId } }
+      where: { user: { id: userId } },
     });
   }
 

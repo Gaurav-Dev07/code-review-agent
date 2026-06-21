@@ -1,9 +1,9 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 import { IPullRequestFile } from '../../utils/interfaces';
 import { GITHUB_API_URLS } from '../../utils/constants';
 import * as querystring from 'querystring';
+import { decrypt } from '../../utils/helpers/helper';
 
 @Injectable()
 export class GithubClientService {
@@ -12,7 +12,7 @@ export class GithubClientService {
   private readonly github = axios.create({
     baseURL: GITHUB_API_URLS.BASE_URL,
     headers: {
-      Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+      // Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
       Accept: 'application/vnd.github.v3+json',
       'Content-Type': 'application/json',
     },
@@ -135,18 +135,19 @@ export class GithubClientService {
       );
       return { message: 'Webhook created successfully' };
     } catch (error) {
-      this.logger.error(`Error creating webhook: ${error}`);
+      this.logger.error(
+        `Error creating webhook for ${owner}/${repo}: ${error}`,
+      );
       throw error;
     }
-
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   }
 
-  async getAllUserRepos(accessToken: string) {
+  async getAllUserRepos(accessToken: string): Promise<unknown[]> {
+    const decryptedToken = decrypt(accessToken);
     try {
-      const res = await this.github.get('/user/repos', {
+      const res = await this.github.get<unknown[]>('/user/repos', {
         headers: {
-          Authorization: `token ${accessToken}`,
+          Authorization: `token ${decryptedToken}`,
         },
       });
       return res.data;
